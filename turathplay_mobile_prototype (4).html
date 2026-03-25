@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TurathPlay — Prototype Mobile</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#F0EBE3;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:2rem 1rem}
+h1{font-size:20px;font-weight:700;color:#1A1208;margin-bottom:4px}
+.subtitle{font-size:14px;color:#9A8A70;margin-bottom:1.5rem}
+.phone-wrap{width:390px;max-width:100%;display:flex;justify-content:center}
+:root{
+  --terra:#C0622A;--terra-light:#F5E8DC;--terra-dark:#8B3D15;
+  --sand:#E8D5B0;--sand-light:#FDF6EC;--sand-dark:#B8A07A;
+  --teal:#1D7A6E;--teal-light:#D4F0EB;--teal-dark:#0F4E47;
+  --green:#2D6A4F;--green-light:#D8EDDF;
+  --amber:#E8A020;--amber-light:#FDF3DC;
+  --dark:#1A1208;--mid:#5A4A35;--muted:#9A8A70;
+  --bg:#FEFAF5;--white:#FFFFFF;--card-bg:#FFFDF9;
+  --border:rgba(90,74,53,0.15)
+}
+.nav-bar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-bottom:1.5rem}
+.nav-btn{padding:6px 14px;border-radius:20px;border:1.5px solid var(--border);background:white;color:var(--mid);font-size:12px;cursor:pointer;transition:all .15s;font-family:inherit;font-weight:500}
+.nav-btn:hover,.nav-btn.active{background:var(--terra);color:white;border-color:var(--terra)}
+
+/* PHONE FRAME — 390×800 */
+.phone{width:390px;height:800px;flex-shrink:0;background:var(--white);border-radius:44px;border:8px solid #1A1208;box-shadow:0 0 0 2px #3A2A18,0 24px 64px rgba(0,0,0,0.18);overflow:hidden;position:relative}
+.screen{display:none;width:390px;height:784px;background:var(--bg);position:absolute;top:0;left:0;overflow:hidden}
+.screen.active{display:flex;flex-direction:column}
+
+.sbar{height:44px;background:transparent;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12px;font-weight:600;color:var(--dark);position:relative;z-index:10;flex-shrink:0}
+.notch{width:120px;height:30px;background:#1A1208;border-radius:0 0 20px 20px;position:absolute;top:0;left:50%;transform:translateX(-50%)}
+.zelhead{position:relative;background:var(--terra);overflow:hidden;flex-shrink:0}
+.zelhead svg.pat{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.12}
+
+/* BUTTONS */
+.btn-p{width:100%;padding:15px;background:var(--terra);color:white;border:none;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer;font-family:inherit}
+.btn-p:hover{opacity:.9}
+.btn-g{width:100%;padding:13px;background:transparent;color:var(--muted);border:1.5px solid var(--border);border-radius:14px;font-size:15px;cursor:pointer;font-family:inherit;margin-top:10px}
+
+/* BOTTOM NAV */
+.bnav{height:76px;background:var(--white);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;padding-bottom:10px;flex-shrink:0}
+.ni{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;padding:5px 10px;border-radius:12px;border:none;background:transparent;font-family:inherit}
+.ni.active .nii,.ni.active .nil{color:var(--terra)}
+.nii{font-size:18px;color:var(--muted)}
+.nil{font-size:10px;color:var(--muted);font-weight:500}
+
+/* ONBOARDING */
+.ob-wrap{flex:1;display:flex;flex-direction:column;align-items:center;padding:22px 28px 20px;background:var(--sand-light);overflow:hidden}
+.ob-illus{width:100%;height:230px;border-radius:20px;overflow:hidden;margin-bottom:20px;flex-shrink:0;position:relative}
+.ob-illus img{width:100%;height:100%;object-fit:cover}
+.ob-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,transparent 45%,rgba(26,18,8,.6) 100%);border-radius:20px}
+.ob-label{position:absolute;bottom:13px;left:15px;color:white;font-size:12px;font-weight:700}
+.ob-title{font-size:21px;font-weight:700;color:var(--dark);text-align:center;margin-bottom:9px;line-height:1.3}
+.ob-sub{font-size:14px;color:var(--mid);text-align:center;line-height:1.6;margin-bottom:20px}
+.dots{display:flex;gap:8px;margin-bottom:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sand-dark);transition:all .2s}
+.dot.on{background:var(--terra);width:24px;border-radius:4px}
+
+/* LOGIN */
+.lhead{height:210px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:22px}
+.logo-box{width:66px;height:66px;background:white;border-radius:18px;display:flex;align-items:center;justify-content:center;margin-bottom:10px;position:relative;z-index:1;box-shadow:0 4px 16px rgba(0,0,0,.15)}
+.lbody{flex:1;background:var(--white);border-radius:28px 28px 0 0;padding:24px 24px 18px;margin-top:-20px;position:relative;z-index:2;overflow-y:auto;min-height:0}
+.ltitle{font-size:22px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.lsub{font-size:14px;color:var(--muted);margin-bottom:20px}
+.fg{margin-bottom:13px}
+.fl{font-size:11px;font-weight:700;color:var(--mid);margin-bottom:5px;display:block;text-transform:uppercase;letter-spacing:.6px}
+.fi{width:100%;padding:12px 15px;border:1.5px solid var(--border);border-radius:12px;font-size:15px;color:var(--dark);background:var(--sand-light);font-family:inherit;outline:none}
+.fi:focus{border-color:var(--terra)}
+.divrow{display:flex;align-items:center;gap:12px;margin:12px 0}
+.divline{flex:1;height:1px;background:var(--border)}
+.divtxt{font-size:12px;color:var(--muted)}
+.socrow{display:flex;gap:10px;margin-bottom:14px}
+.socbtn{flex:1;padding:11px;border:1.5px solid var(--border);border-radius:12px;background:white;cursor:pointer;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;font-family:inherit}
+
+/* HOME */
+.hhead{height:200px;padding:18px 20px;display:flex;flex-direction:column;justify-content:flex-end;flex-shrink:0}
+.urow{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.av{width:42px;height:42px;border-radius:50%;background:var(--amber);color:white;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;border:2px solid rgba(255,255,255,.4)}
+.uinfo{flex:1;margin-left:11px}
+.uname{color:white;font-size:15px;font-weight:600}
+.ulvl{color:rgba(255,255,255,.75);font-size:12px}
+.nbtn{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;cursor:pointer;border:none}
+.ptscard{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:14px;padding:12px 15px;display:flex;align-items:center;justify-content:space-between}
+.ptslbl{color:rgba(255,255,255,.8);font-size:12px}
+.ptsval{color:white;font-size:20px;font-weight:700}
+.lvlbadge{background:var(--amber);color:white;padding:4px 11px;border-radius:20px;font-size:12px;font-weight:600}
+.hbody{flex:1;background:var(--bg);border-radius:24px 24px 0 0;margin-top:-14px;padding:18px;overflow-y:auto;min-height:0}
+.stitle{font-size:15px;font-weight:700;color:var(--dark);margin-bottom:11px}
+.dchallenge{background:linear-gradient(135deg,var(--teal) 0%,var(--teal-dark) 100%);border-radius:14px;padding:12px;display:flex;align-items:center;gap:11px;margin-bottom:18px;cursor:pointer}
+.dcicon{width:48px;height:48px;border-radius:11px;overflow:hidden;flex-shrink:0}
+.dcicon img{width:100%;height:100%;object-fit:cover}
+.dctxt{flex:1}
+.dclbl{color:rgba(255,255,255,.75);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.dctitle{color:white;font-size:14px;font-weight:600;margin-top:2px}
+.dcpts{color:rgba(255,255,255,.9);font-size:12px;margin-top:2px}
+.dcarr{color:rgba(255,255,255,.7);font-size:20px}
+.qgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+.qcard{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;transition:transform .1s}
+.qcard:hover{transform:scale(.98)}
+.qcimg{width:100%;height:62px;overflow:hidden}
+.qcimg img{width:100%;height:100%;object-fit:cover}
+.qcbody{padding:8px 11px 10px}
+.qctitle{font-size:13px;font-weight:600;color:var(--dark)}
+.qcsub{font-size:11px;color:var(--muted);margin-top:2px}
+.lbcard{background:var(--card-bg);border:1px solid var(--border);border-radius:14px;padding:12px}
+.lbrow{display:flex;align-items:center;padding:7px 0;gap:10px}
+.lbrow+.lbrow{border-top:1px solid var(--border)}
+.lbrank{width:20px;font-size:12px;font-weight:700;color:var(--muted);text-align:center}
+.gold{color:#D4A017}.silver{color:#A0A0A0}.bronze{color:#CD7F32}
+.lbav{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:white}
+.lbname{flex:1;font-size:13px;color:var(--dark);font-weight:500}
+.lbpts{font-size:12px;color:var(--terra);font-weight:600}
+
+/* PAGE HEADER */
+.phead{background:var(--terra);padding:12px 20px 20px;position:relative;overflow:hidden;flex-shrink:0}
+.phead svg.pat2{position:absolute;top:0;left:0;width:100%;height:100%;opacity:.1}
+.ptitle{color:white;font-size:19px;font-weight:700;position:relative;z-index:1}
+.psub{color:rgba(255,255,255,.75);font-size:13px;margin-top:3px;position:relative;z-index:1}
+
+/* SEARCH */
+.sbar2{background:white;border-radius:12px;display:flex;align-items:center;padding:9px 13px;gap:8px;margin:10px 20px 12px;border:1px solid var(--border);flex-shrink:0}
+.sbar2 input{border:none;outline:none;flex:1;font-size:13px;color:var(--dark);font-family:inherit;background:transparent}
+
+/* CHIPS */
+.chips{display:flex;gap:8px;padding:0 20px 11px;overflow-x:auto;flex-shrink:0;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{padding:6px 13px;border-radius:20px;border:1.5px solid var(--border);background:white;color:var(--mid);font-size:12px;white-space:nowrap;cursor:pointer;font-family:inherit;font-weight:500;flex-shrink:0}
+.chip.on{background:var(--terra);color:white;border-color:var(--terra)}
+
+/* HERITAGE */
+.hlist{padding:0 20px 10px;flex:1;overflow-y:auto;min-height:0}
+.hcard{background:white;border:1px solid var(--border);border-radius:13px;margin-bottom:10px;overflow:hidden;cursor:pointer;display:flex;height:82px}
+.hcimg{width:82px;flex-shrink:0;overflow:hidden}
+.hcimg img{width:100%;height:100%;object-fit:cover}
+.hcbody{padding:11px 13px;flex:1;display:flex;flex-direction:column;justify-content:center;gap:4px}
+.hccat{font-size:10px;font-weight:700;color:var(--terra);text-transform:uppercase;letter-spacing:.5px}
+.hctitle{font-size:14px;font-weight:700;color:var(--dark);line-height:1.2}
+.hcpts{font-size:11px;color:var(--teal);font-weight:600}
+
+/* GAMES */
+.glist{padding:12px 20px;flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:11px}
+.gcard{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;cursor:pointer;display:flex;height:100px;flex-shrink:0}
+.gcimg{width:100px;flex-shrink:0;overflow:hidden}
+.gcimg img{width:100%;height:100%;object-fit:cover}
+.gcbody{padding:11px 13px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.gctop{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.gctitle{font-size:14px;font-weight:700;color:var(--dark);flex:1}
+.diff{font-size:10px;padding:3px 8px;border-radius:20px;font-weight:700;white-space:nowrap;flex-shrink:0}
+.easy{background:var(--green-light);color:var(--green)}
+.med{background:var(--amber-light);color:#8B5E0A}
+.hard{background:#FDECEA;color:#A32D2D}
+.gcdesc{font-size:12px;color:var(--muted);line-height:1.35}
+.gcbot{display:flex;align-items:center;justify-content:space-between}
+.gcpts{font-size:12px;color:var(--terra);font-weight:700}
+.gcplay{padding:6px 13px;background:var(--terra);color:white;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* QUIZ */
+.qzhead{background:var(--terra);padding:12px 20px;position:relative;overflow:hidden;flex-shrink:0}
+.qztop{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px}
+.qzscore{background:rgba(255,255,255,.2);padding:5px 13px;border-radius:20px;color:white;font-size:13px;font-weight:600}
+.qztimer{background:rgba(255,255,255,.2);padding:5px 13px;border-radius:20px;color:white;font-size:13px;font-weight:600}
+.progbar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-bottom:7px}
+.progfill{height:100%;background:white;border-radius:3px}
+.qzcounter{color:rgba(255,255,255,.75);font-size:12px}
+.qzbody{flex:1;padding:18px 20px;overflow-y:auto;min-height:0;display:flex;flex-direction:column}
+.qtext{font-size:17px;font-weight:600;color:var(--dark);line-height:1.45;margin-bottom:16px}
+.abtn{width:100%;padding:13px 15px;background:white;border:1.5px solid var(--border);border-radius:13px;text-align:left;font-size:14px;color:var(--dark);cursor:pointer;font-family:inherit;margin-bottom:9px;display:flex;align-items:center;gap:11px;transition:all .2s}
+.abtn:hover:not(:disabled){border-color:var(--terra);background:var(--terra-light)}
+.abtn.correct{border-color:#1D7A6E!important;background:#D4F0EB!important;color:#0F4E47!important}
+.abtn.wrong{border-color:#E24B4A!important;background:#FCEBEB!important;color:#791F1F!important}
+.aletter{width:27px;height:27px;border-radius:50%;background:var(--sand-light);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--mid);flex-shrink:0;transition:all .2s}
+.abtn.correct .aletter{background:#1D7A6E;color:white}
+.abtn.wrong .aletter{background:#E24B4A;color:white}
+.qznext{margin-top:auto;padding-top:6px}
+.qznextbtn{width:100%;padding:14px;background:var(--terra);color:white;border:none;border-radius:13px;font-size:15px;font-weight:600;cursor:pointer;font-family:inherit}
+
+/* REWARDS */
+.ptsbbar{background:var(--terra);padding:10px 20px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.rlist{padding:12px 20px;flex:1;overflow-y:auto;min-height:0;display:flex;flex-direction:column;gap:11px}
+.rcard{background:white;border:1px solid var(--border);border-radius:14px;overflow:hidden;display:flex;height:90px;flex-shrink:0}
+.rcimg{width:90px;flex-shrink:0;overflow:hidden}
+.rcimg img{width:100%;height:100%;object-fit:cover}
+.rcbody{padding:10px 13px;flex:1;display:flex;flex-direction:column;justify-content:space-between}
+.rtag{font-size:10px;font-weight:700;color:var(--teal);text-transform:uppercase;letter-spacing:.5px}
+.rtitle{font-size:13px;font-weight:600;color:var(--dark);line-height:1.3}
+.rbot{display:flex;align-items:center;justify-content:space-between}
+.rpts{font-size:13px;font-weight:700;color:var(--terra)}
+.rbtn{padding:6px 11px;background:var(--terra);color:white;border:none;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit}
+.rbtn.locked{background:var(--sand-dark);cursor:not-allowed}
+
+/* MAP */
+.mapwrap{flex:1;position:relative;overflow:hidden;min-height:0;background:#89B4CC}
+.mapsite{position:absolute;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transform:translate(-50%,-100%)}
+.mpin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;border:2.5px solid white;box-shadow:0 3px 8px rgba(0,0,0,.25)}
+.mpinn{transform:rotate(45deg);display:block;font-size:13px;line-height:1}
+.mlabel{font-size:10px;font-weight:700;color:var(--dark);background:white;padding:2px 7px;border-radius:8px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.sitecard{position:absolute;bottom:10px;left:10px;right:10px;background:white;border-radius:15px;padding:12px;box-shadow:0 6px 20px rgba(0,0,0,.12);z-index:20;display:none}
+.sichero{width:100%;height:68px;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.sichero img{width:100%;height:100%;object-fit:cover}
+.sicrow{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:5px}
+.sicname{font-size:14px;font-weight:700;color:var(--dark)}
+.sictype{font-size:11px;color:var(--muted);margin-top:1px}
+.sicclose{background:var(--sand-light);border:none;border-radius:50%;width:23px;height:23px;cursor:pointer;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.sicdesc{font-size:11px;color:var(--mid);line-height:1.45;margin-bottom:8px}
+.sicacts{display:flex;gap:8px}
+.sicbtn{flex:1;padding:8px;border-radius:9px;font-size:12px;font-weight:600;border:none;cursor:pointer;font-family:inherit}
+.sicprim{background:var(--terra);color:white}
+.sicghost{background:var(--sand-light);color:var(--mid)}
+
+/* PROFILE */
+.profhead{height:220px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:18px;position:relative;flex-shrink:0}
+.profav{width:72px;height:72px;border-radius:50%;background:var(--amber);border:4px solid white;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:white;margin-bottom:9px;position:relative;z-index:1}
+.profname{color:white;font-size:18px;font-weight:700;position:relative;z-index:1}
+.proflvl{color:rgba(255,255,255,.8);font-size:12px;margin-top:2px;position:relative;z-index:1}
+.profbody{flex:1;background:var(--bg);padding:16px 20px;overflow-y:auto;border-radius:24px 24px 0 0;margin-top:-18px;min-height:0}
+.statsrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px;margin-bottom:16px}
+.statcard{background:white;border:1px solid var(--border);border-radius:13px;padding:11px;text-align:center}
+.statval{font-size:18px;font-weight:700;color:var(--dark)}
+.statlbl{font-size:10px;color:var(--muted);margin-top:2px}
+.bgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.bitem{background:white;border:1px solid var(--border);border-radius:11px;padding:7px 4px;text-align:center}
+.bicon{width:32px;height:32px;border-radius:8px;overflow:hidden;margin:0 auto 4px;display:flex;align-items:center;justify-content:center}
+.bicon img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.bname{font-size:9px;color:var(--muted);font-weight:500;line-height:1.3}
+.xpwrap{background:var(--sand);border-radius:8px;height:9px;overflow:hidden;margin-bottom:5px}
+.xpbar{height:100%;background:var(--terra);border-radius:8px}
+.ebox{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:32px}
+
+/* DETAIL */
+.dethero{height:220px;position:relative;flex-shrink:0;overflow:hidden}
+.dethero img{width:100%;height:100%;object-fit:cover}
+.dethero-overlay{position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.15) 0%,transparent 35%,rgba(0,0,0,.65) 100%)}
+.detback{position:absolute;top:50px;left:15px;width:33px;height:33px;border-radius:50%;background:rgba(255,255,255,.88);border:none;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;z-index:5}
+.detbadge{position:absolute;top:50px;right:15px;background:var(--amber);color:white;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;z-index:5}
+.dettitlewrap{position:absolute;bottom:13px;left:15px;right:15px;z-index:5}
+.dettitlewrap h2{color:white;font-size:18px;font-weight:700;text-shadow:0 1px 4px rgba(0,0,0,.3)}
+.dettitlewrap p{color:rgba(255,255,255,.85);font-size:12px;margin-top:2px}
+.detbody{flex:1;padding:15px 19px;overflow-y:auto;min-height:0}
+.dettags{display:flex;gap:7px;margin-bottom:11px;flex-wrap:wrap}
+.dettag{background:var(--terra-light);color:var(--terra-dark);font-size:11px;font-weight:600;padding:4px 11px;border-radius:20px}
+.detdesc{font-size:14px;color:var(--mid);line-height:1.7;margin-bottom:13px}
+.factsbox{background:var(--sand-light);border-left:3px solid var(--terra);border-radius:0 11px 11px 0;padding:11px 13px;margin-bottom:15px}
+.factstitle{font-size:13px;font-weight:700;color:var(--terra);margin-bottom:7px}
+.fact{font-size:13px;color:var(--mid);padding:3px 0;display:flex;gap:8px}
+</style>
+</head>
+<body>
+
+<h1>TurathPlay — Prototype Mobile</h1>
+<p class="subtitle">Application patrimoine marocain gamifiée · 390×800</p>
+
+<div class="nav-bar">
+  <button class="nav-btn active" onclick="go('ob1')">Onboarding</button>
+  <button class="nav-btn" onclick="go('login')">Login</button>
+  <button class="nav-btn" onclick="go('home')">Home</button>
+  <button class="nav-btn" onclick="go('heritage')">Heritage</button>
+  <button class="nav-btn" onclick="go('games')">Games</button>
+  <button class="nav-btn" onclick="go('quiz')">Quiz</button>
+  <button class="nav-btn" onclick="go('rewards')">Rewards</button>
+  <button class="nav-btn" onclick="go('map')">Map</button>
+  <button class="nav-btn" onclick="go('profile')">Profile</button>
+  <button class="nav-btn" onclick="go('detail')">Detail</button>
+</div>
+
+<div class="phone-wrap"><div class="phone">
+
+<!-- ===== ONBOARDING 1 ===== -->
+<div class="screen active" id="screen-ob1">
+  <div class="sbar"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+  <div class="ob-wrap">
+    <div class="ob-illus" style="background:linear-gradient(135deg,#C0622A 0%,#8B3D15 100%);">
+      <div class="ebox" style="font-size:80px;flex-direction:column;gap:8px;">🕌<span style="font-size:14px;color:rgba(255,255,255,.85);font-weight:600;">Monuments & Histoire</span></div>
+      <div class="ob-overlay"></div>
+      <div class="ob-label">Mosquée Koutoubia · Marrakesh</div>
+    </div>
+    <div class="ob-title">Découvrez le patrimoine marocain</div>
+    <div class="ob-sub">Des siècles d'histoire, des monuments majestueux et des traditions vivantes — tout en un seul endroit.</div>
+    <div class="dots"><div class="dot on"></div><div class="dot"></div><div class="dot"></div></div>
+    <button class="btn-p" onclick="go('ob2')">Suivant →</button>
+    <button class="btn-g" onclick="go('login')">Passer</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING 2 ===== -->
+<div class="screen" id="screen-ob2">
+  <div class="sbar"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+  <div class="ob-wrap">
+    <div class="ob-illus" style="background:linear-gradient(135deg,#1D7A6E 0%,#0F4E47 100%);">
+      <div class="ebox" style="font-size:80px;flex-direction:column;gap:8px;">🎮<span style="font-size:14px;color:rgba(255,255,255,.85);font-weight:600;">Jeux & Quiz interactifs</span></div>
+      <div class="ob-overlay"></div>
+      <div class="ob-label">Medersa Bou Inania · Fès</div>
+    </div>
+    <div class="ob-title">Apprenez en jouant</div>
+    <div class="ob-sub">Quiz, puzzles et jeux de mémoire rendent l'apprentissage de l'histoire captivant et inoubliable.</div>
+    <div class="dots"><div class="dot"></div><div class="dot on"></div><div class="dot"></div></div>
+    <button class="btn-p" onclick="go('ob3')">Suivant →</button>
+    <button class="btn-g" onclick="go('login')">Passer</button>
+  </div>
+</div>
+
+<!-- ===== ONBOARDING 3 ===== -->
+<div class="screen" id="screen-ob3">
+  <div class="sbar"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+  <div class="ob-wrap">
+    <div class="ob-illus" style="background:linear-gradient(135deg,#E8A020 0%,#8B5E0A 100%);">
+      <div class="ebox" style="font-size:80px;flex-direction:column;gap:8px;">🏆<span style="font-size:14px;color:rgba(255,255,255,.85);font-weight:600;">Points & Récompenses réelles</span></div>
+      <div class="ob-overlay"></div>
+      <div class="ob-label">Poterie artisanale · Safi</div>
+    </div>
+    <div class="ob-title">Gagnez de vraies récompenses</div>
+    <div class="ob-sub">Échangez vos points contre des réductions musées, visites guidées et produits artisanaux authentiques.</div>
+    <div class="dots"><div class="dot"></div><div class="dot"></div><div class="dot on"></div></div>
+    <button class="btn-p" onclick="go('login')">Commencer</button>
+  </div>
+</div>
+
+<!-- ===== LOGIN ===== -->
+<div class="screen" id="screen-login">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+  <div class="zelhead lhead">
+    <svg class="pat" viewBox="0 0 200 210" xmlns="http://www.w3.org/2000/svg"><defs><pattern id="z1" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse"><polygon points="20,0 40,10 40,30 20,40 0,30 0,10" fill="none" stroke="white" stroke-width="1.5"/><rect x="15" y="15" width="10" height="10" transform="rotate(45 20 20)" fill="none" stroke="white" stroke-width="1"/></pattern></defs><rect width="200" height="210" fill="url(#z1)"/></svg>
+    <div class="logo-box">
+      <svg width="42" height="42" viewBox="0 0 42 42" xmlns="http://www.w3.org/2000/svg">
+        <rect width="42" height="42" rx="10" fill="#C0622A"/>
+        <path d="M21 7L29 13L29 21L21 27L13 21L13 13Z" fill="none" stroke="white" stroke-width="1.5"/>
+        <circle cx="21" cy="20" r="4" fill="white"/>
+        <path d="M21 27L21 35M15 31L27 31" stroke="white" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div style="color:white;font-size:21px;font-weight:700;position:relative;z-index:1;">TurathPlay</div>
+    <div style="color:rgba(255,255,255,.7);font-size:12px;position:relative;z-index:1;margin-top:3px;">Explorez · Jouez · Récompensez</div>
+  </div>
+  <div class="lbody">
+    <div class="ltitle">Bienvenue</div>
+    <div class="lsub">Connectez-vous pour continuer votre voyage</div>
+    <div class="fg"><label class="fl">Email</label><input class="fi" type="email" placeholder="votre@email.com"></div>
+    <div class="fg"><label class="fl">Mot de passe</label><input class="fi" type="password" placeholder="••••••••"></div>
+    <div style="text-align:right;margin-bottom:14px;"><span style="font-size:13px;color:var(--terra);cursor:pointer;">Mot de passe oublié ?</span></div>
+    <button class="btn-p" onclick="go('home')">Se connecter</button>
+    <button class="btn-g">Créer un compte</button>
+    <div class="divrow"><div class="divline"></div><span class="divtxt">ou continuer avec</span><div class="divline"></div></div>
+    <div class="socrow">
+      <button class="socbtn" style="color:#3c4043;">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.2l6.7-6.7C35.7 2.3 30.2 0 24 0 14.6 0 6.5 5.4 2.5 13.3l7.8 6.1C12.2 13 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17z"/><path fill="#FBBC05" d="M10.3 28.6A14.6 14.6 0 0 1 9.5 24c0-1.6.3-3.2.8-4.6l-7.8-6.1A23.9 23.9 0 0 0 0 24c0 3.9.9 7.5 2.5 10.7l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.4-2 15.2-5.5l-7.5-5.8c-2 1.4-4.6 2.2-7.7 2.2-6.3 0-11.7-4.2-13.7-10l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
+        Google
+      </button>
+      <button class="socbtn" style="color:#1877F2;">
+        <svg width="17" height="17" viewBox="0 0 48 48"><path fill="#1877F2" d="M48 24C48 10.7 37.3 0 24 0S0 10.7 0 24c0 12 8.8 21.9 20.3 23.7V31h-6v-7h6v-5.3c0-6 3.6-9.3 9-9.3 2.6 0 5.3.5 5.3.5v5.9h-3c-2.9 0-3.8 1.8-3.8 3.7V24h6.5l-1 7h-5.5v16.7C39.2 45.9 48 36 48 24z"/></svg>
+        Facebook
+      </button>
+    </div>
+    <div style="text-align:center;"><button onclick="go('home')" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;font-family:inherit;">Continuer en tant qu'invité →</button></div>
+  </div>
+</div>
+
+<!-- ===== HOME ===== -->
+<div class="screen" id="screen-home">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="zelhead hhead">
+    <svg class="pat" viewBox="0 0 390 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><pattern id="z2" x="0" y="0" width="40" height="40" patternUnits="userSpaceOnUse"><polygon points="20,0 40,10 40,30 20,40 0,30 0,10" fill="none" stroke="white" stroke-width="1.2"/><circle cx="20" cy="20" r="4" fill="none" stroke="white" stroke-width="1"/></pattern></defs><rect width="390" height="200" fill="url(#z2)"/></svg>
+    <div class="urow">
+      <div class="av">Y</div>
+      <div class="uinfo"><div class="uname">Youssef</div><div class="ulvl">Explorateur · Niveau 12</div></div>
+      <button class="nbtn" style="border:none;background:rgba(255,255,255,.2);"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+    </div>
+    <div class="ptscard">
+      <div><div class="ptslbl">Points totaux</div><div class="ptsval">2 840</div></div>
+      <div class="lvlbadge">Niveau 12</div>
+    </div>
+  </div>
+  <div class="hbody">
+    <div class="stitle">Défi du jour</div>
+    <div class="dchallenge" onclick="go('quiz')">
+      <div class="dcicon"><div class="ebox" style="background:rgba(255,255,255,.15);border-radius:11px;font-size:24px;">👑</div></div>
+      <div class="dctxt">
+        <div class="dclbl">Défi quotidien</div>
+        <div class="dctitle">Quiz Dynastie Almoravide</div>
+        <div class="dcpts">+150 points · 5 questions</div>
+      </div>
+      <div class="dcarr">›</div>
+    </div>
+    <div class="stitle">Explorer</div>
+    <div class="qgrid">
+      <div class="qcard" onclick="go('heritage')">
+        <div class="qcimg"><div class="ebox" style="background:#FDF0E8;height:62px;font-size:28px;">🏛</div></div>
+        <div class="qcbody"><div class="qctitle">Patrimoine</div><div class="qcsub">120+ articles</div></div>
+      </div>
+      <div class="qcard" onclick="go('games')">
+        <div class="qcimg"><div class="ebox" style="background:#E8F5F3;height:62px;font-size:28px;">🎮</div></div>
+        <div class="qcbody"><div class="qctitle">Jeux</div><div class="qcsub">4 disponibles</div></div>
+      </div>
+      <div class="qcard" onclick="go('rewards')">
+        <div class="qcimg"><div class="ebox" style="background:#FFF8E8;height:62px;font-size:28px;">🎁</div></div>
+        <div class="qcbody"><div class="qctitle">Récompenses</div><div class="qcsub">12 disponibles</div></div>
+      </div>
+      <div class="qcard" onclick="go('map')">
+        <div class="qcimg"><div class="ebox" style="background:#EAF0FF;height:62px;font-size:28px;">🗺️</div></div>
+        <div class="qcbody"><div class="qctitle">Carte culturelle</div><div class="qcsub">48 sites</div></div>
+      </div>
+    </div>
+    <div class="stitle">Classement</div>
+    <div class="lbcard">
+      <div class="lbrow"><div class="lbrank gold">1</div><div class="lbav" style="background:#C0622A;">F</div><div class="lbname">Fatima Z.</div><div class="lbpts">4 210 pts</div></div>
+      <div class="lbrow"><div class="lbrank silver">2</div><div class="lbav" style="background:#1D7A6E;">A</div><div class="lbname">Amine B.</div><div class="lbpts">3 890 pts</div></div>
+      <div class="lbrow"><div class="lbrank bronze">3</div><div class="lbav" style="background:#E8A020;">Y</div><div class="lbname">Youssef (Vous)</div><div class="lbpts">2 840 pts</div></div>
+      <div class="lbrow"><div class="lbrank">4</div><div class="lbav" style="background:#9A8A70;">K</div><div class="lbname">Kenza M.</div><div class="lbpts">2 640 pts</div></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni active" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== HERITAGE ===== -->
+<div class="screen" id="screen-heritage">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="phead" style="padding-top:48px;">
+    <svg class="pat2" viewBox="0 0 390 104" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><pattern id="zh" x="0" y="0" width="30" height="30" patternUnits="userSpaceOnUse"><rect x="5" y="5" width="20" height="20" transform="rotate(45 15 15)" fill="none" stroke="white" stroke-width="1.2"/></pattern></defs><rect width="390" height="104" fill="url(#zh)"/></svg>
+    <div class="ptitle">Patrimoine</div>
+    <div class="psub">Explorez l'héritage culturel du Maroc</div>
+  </div>
+  <div class="sbar2"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A8A70" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Rechercher monuments, artisanat..."></div>
+  <div class="chips">
+    <button class="chip on">Tout</button>
+    <button class="chip">Événements</button>
+    <button class="chip">Monuments</button>
+    <button class="chip">Dynasties</button>
+    <button class="chip">Artisanat</button>
+    <button class="chip">Traditions</button>
+  </div>
+  <div class="hlist">
+    <!-- Koutoubia -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#87CEAB"/><rect width="82" height="42" fill="#B8D4E8"/><circle cx="65" cy="14" r="9" fill="#F5D78A" opacity=".7"/><ellipse cx="10" cy="44" rx="7" ry="11" fill="#2D6A4F"/><rect x="7" y="44" width="5" height="10" fill="#5A3A1A"/><rect x="30" y="10" width="22" height="56" fill="#D4B896"/><rect x="28" y="8" width="26" height="5" fill="#C8A87A"/><rect x="33" y="2" width="16" height="8" fill="#D4B896"/><rect x="31" y="0" width="20" height="3" fill="#C8A87A"/><rect x="38" y="-3" width="6" height="5" fill="#2D6A4F"/><rect x="34" y="20" width="5" height="8" rx="2" fill="#7A5530" opacity=".7"/><rect x="43" y="20" width="5" height="8" rx="2" fill="#7A5530" opacity=".7"/><rect x="34" y="33" width="5" height="8" rx="2" fill="#7A5530" opacity=".7"/><rect x="43" y="33" width="5" height="8" rx="2" fill="#7A5530" opacity=".7"/><rect x="30" y="28" width="22" height="3" fill="#C0622A" opacity=".4"/><rect x="10" y="54" width="62" height="18" fill="#C8A87A"/><rect x="10" y="50" width="62" height="5" fill="#B89060"/><path d="M16,72 L16,57 Q20,52 24,57 L24,72Z" fill="#9A6A40" opacity=".5"/><path d="M28,72 L28,57 Q32,52 36,57 L36,72Z" fill="#9A6A40" opacity=".5"/><path d="M46,72 L46,57 Q50,52 54,57 L54,72Z" fill="#9A6A40" opacity=".5"/><rect width="82" height="82" fill="none"/></svg></div>
+      <div class="hcbody"><div class="hccat">Monuments · Marrakesh</div><div class="hctitle">Mosquée Koutoubia</div><div class="hcpts">+ 30 pts</div></div>
+    </div>
+    <!-- Aït Benhaddou -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#D4A870"/><rect width="82" height="36" fill="#C8DCE8"/><circle cx="64" cy="12" r="8" fill="#F5D060" opacity=".7"/><path d="M0,55 Q20,38 40,44 Q60,36 82,46 L82,82 L0,82Z" fill="#C89850"/><rect x="5" y="38" width="16" height="36" fill="#D4A870"/><rect x="3" y="35" width="20" height="5" fill="#C89850"/><rect x="8" y="26" width="11" height="14" fill="#C8946A"/><rect x="14" y="18" width="4" height="10" fill="#A86030"/><rect x="9" y="18" width="3" height="6" fill="#A86030"/><rect x="19" y="18" width="3" height="6" fill="#A86030"/><rect x="28" y="30" width="20" height="44" fill="#C8946A"/><rect x="26" y="27" width="24" height="5" fill="#B87A40"/><rect x="33" y="16" width="8" height="15" fill="#D4A870"/><rect x="31" y="12" width="12" height="5" fill="#C89850"/><rect x="35" y="5" width="4" height="8" fill="#9A5020"/><rect x="40" y="5" width="3" height="10" fill="#9A5020"/><rect x="55" y="36" width="18" height="36" fill="#D4A870"/><rect x="53" y="33" width="22" height="5" fill="#C89850"/><rect x="59" y="24" width="10" height="14" fill="#C8946A"/><rect x="60" y="16" width="3" height="10" fill="#A86030"/><rect x="65" y="14" width="3" height="12" fill="#A86030"/><rect x="70" y="16" width="3" height="10" fill="#A86030"/><rect x="10" y="45" width="5" height="7" rx="2" fill="#7A4A20" opacity=".6"/><rect x="31" y="38" width="5" height="8" rx="2" fill="#7A4A20" opacity=".6"/><rect x="40" y="38" width="5" height="8" rx="2" fill="#7A4A20" opacity=".6"/><path d="M0,72 Q20,66 41,72 Q62,78 82,72 L82,82 L0,82Z" fill="#6898B8" opacity=".55"/><rect x="62" y="55" width="3" height="18" fill="#8A6030"/><ellipse cx="63" cy="53" rx="7" ry="6" fill="#2D6A4F"/></svg></div>
+      <div class="hcbody"><div class="hccat">Monuments · Ouarzazate</div><div class="hctitle">Ksar Aït Benhaddou</div><div class="hcpts">+ 40 pts</div></div>
+    </div>
+    <!-- Poterie Safi -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#F0E0C0"/><rect width="82" height="82" fill="#E8CFA0" opacity=".5"/><rect x="0" y="28" width="82" height="5" fill="#C89850"/><rect x="0" y="56" width="82" height="5" fill="#C89850"/><path d="M8,6 Q4,10 4,20 Q4,28 10,29 Q16,29 16,20 Q16,10 12,6Z" fill="#C0622A"/><rect x="7" y="4" width="5" height="3" rx="1" fill="#A04A1A"/><ellipse cx="35" cy="27" rx="11" ry="3" fill="#C8946A"/><path d="M24,27 Q24,19 35,17 Q46,19 46,27Z" fill="#D4A870"/><circle cx="35" cy="14" r="2" fill="#B07040"/><path d="M65,6 Q58,10 58,20 Q58,28 66,28 Q74,28 74,20 Q74,10 68,6Z" fill="#1D6A9E"/><rect x="61" y="4" width="8" height="3" rx="1" fill="#155A8A"/><rect x="61" y="13" width="10" height="2" fill="#5BA8D8" opacity=".5"/><rect x="61" y="19" width="10" height="2" fill="#5BA8D8" opacity=".5"/><path d="M9,38 Q5,43 5,52 Q5,60 13,61 Q21,61 21,52 Q21,43 15,38Z" fill="#D4A870"/><rect x="11" y="36" width="5" height="3" rx="1" fill="#C89850"/><circle cx="46" cy="48" r="12" fill="#E8C870"/><circle cx="46" cy="48" r="9" fill="#D4A830"/><circle cx="46" cy="48" r="5" fill="#C89820"/><path d="M40,48 L52,48 M46,42 L46,54" stroke="#8B6010" stroke-width="1" opacity=".5"/><ellipse cx="70" cy="48" rx="10" ry="4" fill="#B8820A"/><ellipse cx="70" cy="46" rx="8" ry="3" fill="#D4A020"/><ellipse cx="70" cy="44" rx="6" ry="2" fill="#E8B030"/><rect x="0" y="61" width="82" height="21" fill="#D4B880"/></svg></div>
+      <div class="hcbody"><div class="hccat">Artisanat · Safi</div><div class="hctitle">Poterie de Safi</div><div class="hcpts">+ 25 pts</div></div>
+    </div>
+    <!-- Almoravides -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#B8D4A8"/><rect width="82" height="44" fill="#C8DDE8"/><circle cx="68" cy="14" r="8" fill="#F5D080" opacity=".7"/><rect x="0" y="44" width="82" height="38" fill="#8AB870"/><rect x="18" y="50" width="46" height="26" fill="#E8D8B8"/><rect x="16" y="46" width="50" height="6" fill="#D4C090"/><path d="M23,76 L23,58 Q29,50 35,58 L35,76Z" fill="#C8A870" opacity=".7"/><path d="M37,76 L37,58 Q41,52 45,58 L45,76Z" fill="#C8A870" opacity=".7"/><path d="M47,76 L47,58 Q53,50 59,58 L59,76Z" fill="#C8A870" opacity=".7"/><rect x="18" y="46" width="46" height="4" fill="#C8B890"/><rect x="16" y="30" width="50" height="18" fill="#D4C090"/><rect x="14" y="26" width="54" height="6" fill="#C8B070"/><path d="M28,26 Q41,10 54,26Z" fill="#E8D8B8"/><rect x="38" y="6" width="6" height="8" fill="#C8946A"/><circle cx="41" cy="5" r="3" fill="#C0622A"/><rect x="14" y="18" width="8" height="10" fill="#D4C090"/><rect x="15" y="14" width="3" height="5" fill="#C8B070"/><rect x="19" y="14" width="3" height="5" fill="#C8B070"/><rect x="60" y="18" width="8" height="10" fill="#D4C090"/><rect x="61" y="14" width="3" height="5" fill="#C8B070"/><rect x="65" y="14" width="3" height="5" fill="#C8B070"/><ellipse cx="41" cy="72" rx="16" ry="5" fill="#6898B8" opacity=".5"/><rect x="5" y="40" width="3" height="14" fill="#7A5030"/><ellipse cx="6" cy="38" rx="8" ry="10" fill="#2D6A4F"/><rect x="74" y="40" width="3" height="14" fill="#7A5030"/><ellipse cx="75" cy="38" rx="8" ry="10" fill="#2D6A4F"/></svg></div>
+      <div class="hcbody"><div class="hccat">Dynasties · 1040–1147</div><div class="hctitle">Dynastie Almoravide</div><div class="hcpts">+ 35 pts</div></div>
+    </div>
+    <!-- Medersa Bou Inania -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#D4B880"/><rect width="82" height="32" fill="#B8CCD8"/><rect x="8" y="22" width="66" height="60" fill="#E8D8B8"/><path d="M28,82 L28,38 Q41,22 54,38 L54,82Z" fill="#D4C090"/><path d="M32,82 L32,44 Q41,30 50,44 L50,82Z" fill="#C8B070" opacity=".7"/><path d="M32,44 Q36,38 41,44 Q46,38 50,44" fill="none" stroke="#B89050" stroke-width="1.5"/><path d="M34,48 Q37,42 41,48 Q45,42 48,48" fill="none" stroke="#B89050" stroke-width="1"/><rect x="37" y="60" width="9" height="22" fill="#7A4A20"/><path d="M37,65 Q41,58 45,65" fill="none" stroke="#C89050" stroke-width="1.5"/><rect x="8" y="26" width="18" height="56" fill="#E0CCA0"/><rect x="56" y="26" width="18" height="56" fill="#E0CCA0"/><rect x="8" y="56" width="18" height="26" fill="#1D6A9E" opacity=".2"/><rect x="56" y="56" width="18" height="26" fill="#1D6A9E" opacity=".2"/><path d="M10,30 L10,54 M14,30 L14,54 M18,30 L18,54 M22,30 L22,54" stroke="#C8B080" stroke-width=".7" opacity=".5"/><path d="M58,30 L58,54 M62,30 L62,54 M66,30 L66,54 M70,30 L70,54" stroke="#C8B080" stroke-width=".7" opacity=".5"/><rect x="9" y="33" width="8" height="12" rx="4" fill="#7A5030" opacity=".4"/><rect x="19" y="33" width="8" height="12" rx="4" fill="#7A5030" opacity=".4"/><rect x="55" y="33" width="8" height="12" rx="4" fill="#7A5030" opacity=".4"/><rect x="65" y="33" width="8" height="12" rx="4" fill="#7A5030" opacity=".4"/><rect x="0" y="10" width="8" height="22" fill="#D4C090"/><rect x="0" y="8" width="10" height="4" fill="#C8B070"/><rect x="1" y="2" width="7" height="8" fill="#2D6A4F"/></svg></div>
+      <div class="hcbody"><div class="hccat">Monuments · Fès</div><div class="hctitle">Medersa Bou Inania</div><div class="hcpts">+ 30 pts</div></div>
+    </div>
+    <!-- Tanger -->
+    <div class="hcard" onclick="go('detail')">
+      <div class="hcimg"><svg viewBox="0 0 82 82" xmlns="http://www.w3.org/2000/svg"><rect width="82" height="82" fill="#A8C8DC"/><rect x="0" y="46" width="82" height="36" fill="#4A8AB0"/><path d="M0,46 Q20,40 41,46 Q62,52 82,46 L82,54 Q62,60 41,54 Q20,48 0,54Z" fill="#6898C0" opacity=".45"/><rect width="82" height="24" fill="#B8CCE0"/><ellipse cx="68" cy="10" rx="8" ry="7" fill="#F0D890" opacity=".6"/><ellipse cx="20" cy="8" rx="12" ry="5" fill="white" opacity=".45"/><path d="M0,46 Q16,28 32,34 Q48,26 66,34 Q76,30 82,32 L82,46Z" fill="#C8B890"/><rect x="4" y="34" width="12" height="14" fill="white" opacity=".85"/><rect x="18" y="30" width="14" height="18" fill="white" opacity=".9"/><rect x="34" y="28" width="10" height="20" fill="white" opacity=".85"/><rect x="46" y="30" width="12" height="18" fill="white" opacity=".9"/><rect x="60" y="32" width="10" height="16" fill="white" opacity=".85"/><rect x="37" y="18" width="6" height="12" fill="#D4C090"/><rect x="36" y="15" width="8" height="4" fill="#C8B070"/><rect x="39" y="10" width="4" height="6" fill="#2D6A4F"/><path d="M16,46 L16,34 Q22,26 28,34 L28,46Z" fill="#1D7A6E" opacity=".6"/><rect x="4" y="38" width="4" height="5" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="36" y="36" width="4" height="5" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="62" y="36" width="4" height="5" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="0" y="70" width="82" height="12" fill="#3A7A9E"/><path d="M48,72 L70,72 L67,78 L51,78Z" fill="white" opacity=".65"/><rect x="57" y="65" width="2" height="7" fill="#9A8A70"/></svg></div>
+      <div class="hcbody"><div class="hccat">Monuments · Tanger</div><div class="hctitle">Médina de Tanger</div><div class="hcpts">+ 20 pts</div></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni active" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== DETAIL ===== -->
+<div class="screen" id="screen-detail">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch" style="background:#1A1208"></div><span style="color:white">●●●</span></div>
+  <div class="dethero">
+    <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg/640px-Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg" alt="Koutoubia">
+    <div class="dethero-overlay"></div>
+    <button class="detback" onclick="go('heritage')">←</button>
+    <div class="detbadge">+30 pts</div>
+    <div class="dettitlewrap"><h2>Mosquée Koutoubia</h2><p>Monuments · Marrakesh · XIIe siècle</p></div>
+  </div>
+  <div class="detbody">
+    <div class="dettags">
+      <span class="dettag">Monument</span>
+      <span class="dettag" style="background:var(--teal-light);color:var(--teal-dark);">XIIe siècle</span>
+      <span class="dettag" style="background:var(--green-light);color:var(--green);">UNESCO</span>
+    </div>
+    <div class="detdesc">La Mosquée Koutoubia est la plus grande mosquée de Marrakesh. Son minaret, achevé sous le califat almohade de Yaqub al-Mansur, a servi de modèle pour la Giralda de Séville et la Tour Hassan de Rabat.</div>
+    <div class="factsbox">
+      <div class="factstitle">✦ Faits intéressants</div>
+      <div class="fact"><span>•</span><span>Son nom signifie "Mosquée des Libraires" (kutub = livres).</span></div>
+      <div class="fact"><span>•</span><span>Le minaret mesure 77 m, visible à 30 km à la ronde.</span></div>
+      <div class="fact"><span>•</span><span>Les jardins sont ouverts à tous, quelle que soit la religion.</span></div>
+    </div>
+    <button class="btn-p" onclick="go('quiz')">▶  Jouer au quiz associé (+30 pts)</button>
+  </div>
+</div>
+
+<!-- ===== GAMES ===== -->
+<div class="screen" id="screen-games">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="phead" style="padding-top:48px;">
+    <svg class="pat2" viewBox="0 0 390 104" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><pattern id="zg" x="0" y="0" width="24" height="24" patternUnits="userSpaceOnUse"><circle cx="12" cy="12" r="4" fill="none" stroke="white" stroke-width="1.2"/></pattern></defs><rect width="390" height="104" fill="url(#zg)"/></svg>
+    <div class="ptitle">Jeux</div>
+    <div class="psub">Testez vos connaissances · Gagnez des récompenses</div>
+  </div>
+  <div class="glist">
+    <div class="gcard" onclick="go('quiz')">
+      <div class="gcimg"><div class="ebox" style="background:#FDF0E8;height:100%;font-size:36px;">🧠</div></div>
+      <div class="gcbody">
+        <div class="gctop"><div class="gctitle">Quiz Histoire</div><span class="diff easy">Facile</span></div>
+        <div class="gcdesc">Questions sur l'histoire du Maroc à travers les âges.</div>
+        <div class="gcbot"><div class="gcpts">+50 à +150 pts</div><button class="gcplay" onclick="event.stopPropagation();go('quiz')">▶ Jouer</button></div>
+      </div>
+    </div>
+    <div class="gcard">
+      <div class="gcimg"><div class="ebox" style="background:#E8F5F3;height:100%;font-size:36px;">🧩</div></div>
+      <div class="gcbody">
+        <div class="gctop"><div class="gctitle">Puzzle Monument</div><span class="diff med">Moyen</span></div>
+        <div class="gcdesc">Reconstituez les monuments emblématiques pièce par pièce.</div>
+        <div class="gcbot"><div class="gcpts">+80 à +200 pts</div><button class="gcplay">▶ Jouer</button></div>
+      </div>
+    </div>
+    <div class="gcard">
+      <div class="gcimg"><div class="ebox" style="background:#FFF8E8;height:100%;font-size:36px;">🃏</div></div>
+      <div class="gcbody">
+        <div class="gctop"><div class="gctitle">Mémoire & Artisanat</div><span class="diff easy">Facile</span></div>
+        <div class="gcdesc">Associez les artefacts et traditions culturelles marocaines.</div>
+        <div class="gcbot"><div class="gcpts">+40 à +100 pts</div><button class="gcplay">▶ Jouer</button></div>
+      </div>
+    </div>
+    <div class="gcard">
+      <div class="gcimg"><div class="ebox" style="background:#F0E8F8;height:100%;font-size:36px;">🗺️</div></div>
+      <div class="gcbody">
+        <div class="gctop"><div class="gctitle">Missions Culturelles</div><span class="diff hard">Difficile</span></div>
+        <div class="gcdesc">Défis avancés combinant histoire, géographie et artisanat.</div>
+        <div class="gcbot"><div class="gcpts">+200 à +500 pts</div><button class="gcplay">▶ Jouer</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni active" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== QUIZ ===== -->
+<div class="screen" id="screen-quiz">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="qzhead" style="padding-top:48px;">
+    <div class="qztop"><div class="qzscore">Score : 60</div><div class="qztimer">⏱ 0:18</div></div>
+    <div class="progbar"><div class="progfill" style="width:60%"></div></div>
+    <div class="qzcounter">Question 3 sur 5</div>
+  </div>
+  <div class="qzbody">
+    <div class="qtext">En quel siècle a été fondée l'Université Al-Qarawiyyin de Fès, l'une des plus anciennes universités du monde ?</div>
+    <button class="abtn" id="aa" onclick="sel('a',false)"><div class="aletter">A</div>VIIe siècle</button>
+    <button class="abtn" id="ab" onclick="sel('b',true)"><div class="aletter">B</div>IXe siècle</button>
+    <button class="abtn" id="ac" onclick="sel('c',false)"><div class="aletter">C</div>XIe siècle</button>
+    <button class="abtn" id="ad" onclick="sel('d',false)"><div class="aletter">D</div>XIIIe siècle</button>
+    <div class="qznext"><button class="qznextbtn" onclick="go('games')">Question suivante →</button></div>
+  </div>
+</div>
+
+<!-- ===== REWARDS ===== -->
+<div class="screen" id="screen-rewards">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="phead" style="padding-top:48px;">
+    <svg class="pat2" viewBox="0 0 390 104" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice"><defs><pattern id="zr" x="0" y="0" width="20" height="20" patternUnits="userSpaceOnUse"><polygon points="10,0 20,5 20,15 10,20 0,15 0,5" fill="none" stroke="white" stroke-width="1"/></pattern></defs><rect width="390" height="104" fill="url(#zr)"/></svg>
+    <div class="ptitle">Récompenses</div>
+    <div class="psub">Échangez vos points contre de vraies récompenses</div>
+  </div>
+  <div class="ptsbbar">
+    <div><div style="color:rgba(255,255,255,.8);font-size:13px;">Votre solde</div><div style="color:white;font-size:18px;font-weight:700;">2 840 pts</div></div>
+    <div style="color:rgba(255,255,255,.75);font-size:12px;cursor:pointer;">Comment gagner plus →</div>
+  </div>
+  <div class="rlist">
+    <!-- Musée -->
+    <div class="rcard">
+      <div class="rcimg"><svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#D4B880"/><rect width="90" height="38" fill="#C8DDE8"/><circle cx="72" cy="14" r="9" fill="#F5D080" opacity=".7"/><rect x="5" y="62" width="80" height="22" fill="#C8A870"/><rect x="5" y="58" width="80" height="6" fill="#B89060"/><rect x="10" y="30" width="70" height="32" fill="#E8D8B8"/><rect x="10" y="26" width="70" height="6" fill="#D4C090"/><path d="M18,62 L18,40 Q24,32 30,40 L30,62Z" fill="#C8A870" opacity=".6"/><path d="M38,62 L38,40 Q44,32 50,40 L50,62Z" fill="#C8A870" opacity=".6"/><path d="M58,62 L58,40 Q64,32 70,40 L70,62Z" fill="#C8A870" opacity=".6"/><path d="M10,26 Q25,14 45,18 Q65,14 80,26Z" fill="#D4C090"/><rect x="41" y="8" width="8" height="12" fill="#C8946A"/><circle cx="45" cy="7" r="3" fill="#C0622A"/><rect x="15" y="18" width="10" height="10" fill="#D4C090"/><rect x="16" y="14" width="3" height="6" fill="#C8B070"/><rect x="21" y="14" width="3" height="6" fill="#C8B070"/><rect x="65" y="18" width="10" height="10" fill="#D4C090"/><rect x="66" y="14" width="3" height="6" fill="#C8B070"/><rect x="71" y="14" width="3" height="6" fill="#C8B070"/><rect x="0" y="78" width="90" height="12" fill="#B89060"/></svg></div>
+      <div class="rcbody"><div class="rtag">Musée</div><div class="rtitle">Musée Mohammed VI — 30% de réduction</div><div class="rbot"><div class="rpts">1 500 pts</div><button class="rbtn">Échanger</button></div></div>
+    </div>
+    <!-- Visite guidée -->
+    <div class="rcard">
+      <div class="rcimg"><svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#A8C8DC"/><rect x="0" y="52" width="90" height="38" fill="#4A8AB0"/><path d="M0,52 Q22,44 45,52 Q68,60 90,52 L90,62 Q68,70 45,62 Q22,54 0,62Z" fill="#6898C0" opacity=".4"/><rect width="90" height="28" fill="#B8CCE0"/><ellipse cx="74" cy="12" rx="9" ry="8" fill="#F0D890" opacity=".6"/><path d="M0,52 Q18,32 36,38 Q54,28 74,38 Q84,34 90,36 L90,52Z" fill="#C8B890"/><rect x="4" y="38" width="14" height="16" fill="white" opacity=".85"/><rect x="20" y="34" width="16" height="20" fill="white" opacity=".9"/><rect x="38" y="30" width="12" height="24" fill="white" opacity=".85"/><rect x="52" y="34" width="14" height="20" fill="white" opacity=".9"/><rect x="68" y="36" width="12" height="18" fill="white" opacity=".85"/><rect x="42" y="18" width="7" height="14" fill="#D4C090"/><rect x="40" y="15" width="10" height="4" fill="#C8B070"/><rect x="43" y="8" width="5" height="8" fill="#2D6A4F"/><circle cx="45" cy="7" r="2" fill="#1A4A30"/><path d="M18,52 L18,38 Q25,28 32,38 L32,52Z" fill="#1D7A6E" opacity=".6"/><rect x="4" y="42" width="5" height="6" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="40" y="40" width="5" height="6" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="70" y="40" width="5" height="6" rx="2" fill="#9AB8C8" opacity=".7"/><rect x="0" y="76" width="90" height="14" fill="#3A7A9E"/><path d="M52,78 L76,78 L73,84 L55,84Z" fill="white" opacity=".65"/></svg></div>
+      <div class="rcbody"><div class="rtag">Expérience</div><div class="rtitle">Visite guidée Médina de Fès (2h)</div><div class="rbot"><div class="rpts">3 000 pts</div><button class="rbtn locked">3 000 pts</button></div></div>
+    </div>
+    <!-- Artisanat -->
+    <div class="rcard">
+      <div class="rcimg"><svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#F0E0C0"/><rect width="90" height="90" fill="#E8CFA0" opacity=".4"/><rect x="0" y="30" width="90" height="6" fill="#C89850"/><rect x="0" y="60" width="90" height="6" fill="#C89850"/><path d="M8,6 Q3,10 3,22 Q3,30 11,31 Q19,31 19,22 Q19,10 14,6Z" fill="#C0622A"/><rect x="7" y="4" width="6" height="3" rx="1" fill="#A04A1A"/><rect x="10" y="12" width="1" height="15" stroke="#A04A1A" stroke-width=".5" opacity=".4"/><ellipse cx="40" cy="29" rx="13" ry="4" fill="#C8946A"/><path d="M27,29 Q27,19 40,17 Q53,19 53,29Z" fill="#D4A870"/><circle cx="40" cy="14" r="3" fill="#B07040"/><path d="M33,22 Q40,18 47,22" fill="none" stroke="#F5D060" stroke-width="1.5" opacity=".7"/><path d="M68,6 Q62,10 62,20 Q62,28 70,28 Q78,28 78,20 Q78,10 73,6Z" fill="#1D6A9E"/><rect x="65" y="4" width="9" height="3" rx="1" fill="#155A8A"/><rect x="64" y="13" width="12" height="2" fill="#5BA8D8" opacity=".5"/><rect x="64" y="19" width="12" height="2" fill="#5BA8D8" opacity=".5"/><rect x="26" y="36" width="38" height="38" rx="4" fill="#1D7A6E" opacity=".85"/><rect x="30" y="40" width="12" height="12" transform="rotate(45 36 46)" fill="#2DA88E" opacity=".55"/><rect x="48" y="40" width="12" height="12" transform="rotate(45 54 46)" fill="#2DA88E" opacity=".55"/><rect x="30" y="52" width="12" height="12" transform="rotate(45 36 58)" fill="#2DA88E" opacity=".55"/><rect x="48" y="52" width="12" height="12" transform="rotate(45 54 58)" fill="#2DA88E" opacity=".55"/><circle cx="45" cy="55" r="5" fill="#F5D060" opacity=".7"/><path d="M8,40 Q4,46 4,56 Q4,64 12,65 Q20,65 20,56 Q20,46 14,40Z" fill="#D4A870"/><rect x="10" y="38" width="5" height="3" rx="1" fill="#C89850"/><circle cx="72" cy="55" r="12" fill="#E8C870"/><circle cx="72" cy="55" r="8" fill="#D4A830"/><circle cx="72" cy="55" r="4" fill="#C89820"/><rect x="0" y="66" width="90" height="24" fill="#D4B880"/></svg></div>
+      <div class="rcbody"><div class="rtag">Artisanat</div><div class="rtitle">Coffret poterie artisanale de Safi</div><div class="rbot"><div class="rpts">2 000 pts</div><button class="rbtn">Échanger</button></div></div>
+    </div>
+    <!-- Festival -->
+    <div class="rcard">
+      <div class="rcimg"><svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg"><rect width="90" height="90" fill="#1A1208"/><rect width="90" height="90" fill="#2A1A10" opacity=".9"/><circle cx="45" cy="30" r="22" fill="#E8A020" opacity=".15"/><circle cx="45" cy="30" r="16" fill="#E8A020" opacity=".2"/><circle cx="45" cy="30" r="10" fill="#E8A020" opacity=".3"/><path d="M45,12 L47,20 L55,20 L49,25 L51,33 L45,28 L39,33 L41,25 L35,20 L43,20Z" fill="#E8A020" opacity=".9"/><path d="M20,48 Q25,38 30,48 Q35,38 40,48 Q45,38 50,48 Q55,38 60,48 Q65,38 70,48" fill="none" stroke="#C0622A" stroke-width="2" opacity=".7"/><rect x="15" y="52" width="60" height="3" fill="#C0622A" opacity=".5"/><rect x="10" y="58" width="10" height="22" fill="#C0622A" opacity=".6"/><rect x="25" y="56" width="10" height="24" fill="#8B3D15" opacity=".7"/><rect x="40" y="54" width="10" height="26" fill="#C0622A" opacity=".65"/><rect x="55" y="56" width="10" height="24" fill="#8B3D15" opacity=".7"/><rect x="70" y="58" width="10" height="22" fill="#C0622A" opacity=".6"/><path d="M14,52 L14,44 L20,44 L20,52" fill="#B8820A" opacity=".7"/><path d="M34,52 L34,44 L40,44 L40,52" fill="#B8820A" opacity=".7"/><path d="M50,52 L50,44 L56,44 L56,52" fill="#B8820A" opacity=".7"/><path d="M66,52 L66,44 L72,44 L72,52" fill="#B8820A" opacity=".7"/><text x="45" y="88" text-anchor="middle" font-size="8" fill="#E8A020" font-weight="700" opacity=".8">FESTIVAL FÈS</text></svg></div>
+      <div class="rcbody"><div class="rtag">Événement</div><div class="rtitle">Ticket Festival Musiques Sacrées de Fès</div><div class="rbot"><div class="rpts">4 000 pts</div><button class="rbtn locked">4 000 pts</button></div></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni active" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== MAP ===== -->
+<div class="screen" id="screen-map">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:20;"><span>9:41</span><div class="notch"></div><span>●●●</span></div>
+  <div style="padding:46px 16px 10px;background:white;flex-shrink:0;z-index:10;position:relative;">
+    <div style="font-size:17px;font-weight:700;color:var(--dark);margin-bottom:7px;">Carte culturelle</div>
+    <div class="sbar2" style="margin:0;"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9A8A70" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input placeholder="Villes, sites, musées..."></div>
+  </div>
+  <div class="mapwrap">
+    <svg viewBox="0 0 374 400" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="position:absolute;top:0;left:0;width:100%;height:100%;">
+      <rect width="374" height="400" fill="#89B4CC"/>
+      <path d="M70,55 L85,38 L110,28 L145,22 L175,20 L205,22 L235,20 L258,24 L278,22 L295,28 L308,38 L316,50 L318,64 L322,78 L318,92 L326,106 L334,122 L338,140 L334,158 L330,176 L334,195 L338,218 L342,244 L344,270 L346,296 L344,322 L340,348 L330,374 L316,390 L298,398 L275,400 L250,398 L228,390 L208,378 L188,362 L170,342 L154,320 L140,296 L128,272 L118,248 L110,224 L102,200 L94,176 L86,152 L78,128 L72,104 L68,80 L70,55Z" fill="#D4C4A0" stroke="#B8A07A" stroke-width="1.5"/>
+      <path d="M100,160 Q140,135 190,142 Q240,148 280,168" fill="none" stroke="#B89060" stroke-width="3" stroke-linecap="round" opacity=".5"/>
+      <circle cx="175" cy="78" r="5" fill="#C0622A" opacity=".7"/>
+      <circle cx="145" cy="112" r="6" fill="#C0622A" opacity=".6"/>
+      <circle cx="116" cy="172" r="5" fill="#1D7A6E" opacity=".7"/>
+      <circle cx="208" cy="70" r="5" fill="#E8A020" opacity=".7"/>
+      <circle cx="292" cy="208" r="4" fill="#2D6A4F" opacity=".7"/>
+      <circle cx="128" cy="52" r="4" fill="#8B3D15" opacity=".7"/>
+      <text x="184" y="75" font-size="8" fill="#5A4A35" font-weight="600">Rabat</text>
+      <text x="150" y="109" font-size="8" fill="#5A4A35" font-weight="600">Casablanca</text>
+      <text x="86" y="175" font-size="8" fill="#5A4A35" font-weight="600">Marrakesh</text>
+      <text x="216" y="67" font-size="8" fill="#5A4A35" font-weight="600">Fès</text>
+      <text x="298" y="205" font-size="8" fill="#5A4A35" font-weight="600">Ouarzazate</text>
+      <text x="98" y="49" font-size="8" fill="#5A4A35" font-weight="600">Tanger</text>
+      <text x="200" y="280" font-size="20" fill="#B8A07A" font-weight="700" text-anchor="middle" opacity=".3">MAROC</text>
+    </svg>
+    <div class="mapsite" style="left:43%;top:18%;" onclick="showSite('Tour Hassan','Monument · Rabat','Minaret inachevé de 1195 par Yaqub al-Mansur, symbole de Rabat.','https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg/320px-Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg')"><div class="mpin" style="background:#E8A020;"><span class="mpinn">🗼</span></div><div class="mlabel">Rabat</div></div>
+    <div class="mapsite" style="left:56%;top:15%;" onclick="showSite('Médina de Fès','Site UNESCO · Fès','Labyrinthe médiéval du IXe siècle, plus grande zone urbaine sans voitures du monde.','https://upload.wikimedia.org/wikipedia/commons/thumb/1/1b/Madrasa_Bou_Inania%2C_Fes%2C_Morocco_%282%29.jpg/320px-Madrasa_Bou_Inania%2C_Fes%2C_Morocco_%282%29.jpg')"><div class="mpin" style="background:#C0622A;"><span class="mpinn">🏛</span></div><div class="mlabel">Fès</div></div>
+    <div class="mapsite" style="left:24%;top:40%;" onclick="showSite('Mosquée Koutoubia','Monument · Marrakesh','Minaret du XIIe siècle visible à 30 km, modèle pour la Giralda de Séville.','https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg/320px-Koutoubia_Mosque_minaret_from_Cyber_Park%2C_Marrakesh.jpg')"><div class="mpin" style="background:#1D7A6E;"><span class="mpinn">🕌</span></div><div class="mlabel">Marrakesh</div></div>
+    <div class="mapsite" style="left:79%;top:48%;" onclick="showSite('Ksar Aït Benhaddou','Site UNESCO · Ouarzazate','Village fortifié sur l\'ancienne route des caravanes Sahara–Marrakesh.','https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/Ait_Benhaddou_%28152038801%29.jpeg/320px-Ait_Benhaddou_%28152038801%29.jpeg')"><div class="mpin" style="background:#8B3D15;"><span class="mpinn">🏰</span></div><div class="mlabel">Aït Benhaddou</div></div>
+    <div class="mapsite" style="left:30%;top:10%;" onclick="showSite('Médina de Tanger','Patrimoine · Tanger','Carrefour Europe–Afrique, témoin de siècles d\'échanges culturels.','https://upload.wikimedia.org/wikipedia/commons/thumb/8/85/Tanger%2C_Maroc_%28Tangers%2C_Morocco%29_%2839688705355%29.jpg/320px-Tanger%2C_Maroc_%28Tangers%2C_Morocco%29_%2839688705355%29.jpg')"><div class="mpin" style="background:#2D6A4F;"><span class="mpinn">🌊</span></div><div class="mlabel">Tanger</div></div>
+    <div class="sitecard" id="sitecard">
+      <div class="sichero"><img id="sicimg" src="" alt=""></div>
+      <div class="sicrow">
+        <div><div class="sicname" id="sicname"></div><div class="sictype" id="sictype"></div></div>
+        <button class="sicclose" onclick="document.getElementById('sitecard').style.display='none'">✕</button>
+      </div>
+      <div class="sicdesc" id="sicdesc"></div>
+      <div class="sicacts">
+        <button class="sicbtn sicprim" onclick="go('quiz')">Jouer un défi</button>
+        <button class="sicbtn sicghost" onclick="go('detail')">En savoir plus</button>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+<!-- ===== PROFILE ===== -->
+<div class="screen" id="screen-profile">
+  <div class="sbar" style="position:absolute;top:0;left:0;right:0;z-index:10;"><span style="color:white">9:41</span><div class="notch"></div><span style="color:white">●●●</span></div>
+  <div class="zelhead profhead">
+    <svg class="pat" viewBox="0 0 390 220" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" style="opacity:.1;"><defs><pattern id="zp" x="0" y="0" width="32" height="32" patternUnits="userSpaceOnUse"><polygon points="16,0 32,8 32,24 16,32 0,24 0,8" fill="none" stroke="white" stroke-width="1.5"/><circle cx="16" cy="16" r="4" fill="white" opacity=".5"/></pattern></defs><rect width="390" height="220" fill="url(#zp)"/></svg>
+    <div class="profav">Y</div>
+    <div class="profname">Youssef Al-Amrani</div>
+    <div class="proflvl">Explorateur Patrimoine · Niveau 12</div>
+  </div>
+  <div class="profbody">
+    <div class="statsrow">
+      <div class="statcard"><div class="statval">2 840</div><div class="statlbl">Points</div></div>
+      <div class="statcard"><div class="statval">47</div><div class="statlbl">Quiz</div></div>
+      <div class="statcard"><div class="statval">8</div><div class="statlbl">Badges</div></div>
+    </div>
+    <div style="background:white;border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:16px;">
+      <div class="stitle" style="font-size:14px;margin-bottom:9px;">Progression Niveau 12</div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-bottom:5px;"><span>2 840 pts</span><span>3 500 pts requis</span></div>
+      <div class="xpwrap"><div class="xpbar" style="width:81%"></div></div>
+      <div style="font-size:11px;color:var(--muted);margin-top:3px;">660 pts pour le Niveau 13</div>
+    </div>
+    <div class="stitle" style="font-size:14px;margin-bottom:9px;">Badges obtenus</div>
+    <div class="bgrid">
+      <div class="bitem"><div class="bicon" style="background:#FDF0E8;font-size:18px;">🕌</div><div class="bname">Expert Mosquées</div></div>
+      <div class="bitem"><div class="bicon" style="background:#E8F5F3;font-size:18px;">🏔️</div><div class="bname">Explorateur</div></div>
+      <div class="bitem"><div class="bicon" style="background:#FFF8E8;font-size:18px;">🏺</div><div class="bname">Artisan</div></div>
+      <div class="bitem"><div class="bicon" style="background:#F0E8F8;font-size:18px;">📜</div><div class="bname">Historien</div></div>
+      <div class="bitem"><div class="bicon" style="background:#EAF0FF;font-size:18px;">🎓</div><div class="bname">Savant Fès</div></div>
+      <div class="bitem"><div class="bicon" style="background:#E8F0F8;font-size:18px;">⛵</div><div class="bname">Voyageur</div></div>
+      <div class="bitem"><div class="bicon" style="font-size:18px;background:var(--green-light);">🔥</div><div class="bname">7j streak</div></div>
+      <div class="bitem" style="opacity:.3;"><div class="bicon" style="font-size:18px;background:var(--sand-light);">👑</div><div class="bname">Dynaste</div></div>
+    </div>
+    <div style="background:white;border:1px solid var(--border);border-radius:14px;padding:13px;">
+      <div class="stitle" style="font-size:14px;margin-bottom:9px;">Statistiques</div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--mid);">Quiz complétés</span><span style="font-weight:600;color:var(--dark);">47</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--mid);">Score moyen</span><span style="font-weight:600;color:var(--dark);">78%</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--mid);">Puzzles résolus</span><span style="font-weight:600;color:var(--dark);">12</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--mid);">Missions accomplies</span><span style="font-weight:600;color:var(--dark);">5</span></div>
+        <div style="display:flex;justify-content:space-between;font-size:13px;"><span style="color:var(--mid);">Série en cours</span><span style="font-weight:600;color:#E8A020;">🔥 7 jours</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="ni" onclick="go('home')"><span class="nii">🏠</span><span class="nil">Accueil</span></button>
+    <button class="ni" onclick="go('heritage')"><span class="nii">🏛</span><span class="nil">Patrimoine</span></button>
+    <button class="ni" onclick="go('games')"><span class="nii">🎮</span><span class="nil">Jeux</span></button>
+    <button class="ni" onclick="go('rewards')"><span class="nii">🎁</span><span class="nil">Récompenses</span></button>
+    <button class="ni active" onclick="go('profile')"><span class="nii">👤</span><span class="nil">Profil</span></button>
+  </div>
+</div>
+
+</div></div>
+
+<script>
+const btnMap={ob1:'Onboarding',ob2:'Onboarding',ob3:'Onboarding',login:'Login',home:'Home',heritage:'Heritage',detail:'Detail',games:'Games',quiz:'Quiz',rewards:'Rewards',map:'Map',profile:'Profile'};
+function go(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const s=document.getElementById('screen-'+name);
+  if(s)s.classList.add('active');
+  document.querySelectorAll('.nav-btn').forEach(b=>{if(b.textContent.trim()===btnMap[name])b.classList.add('active')});
+  if(name==='quiz')resetQuiz();
+}
+function resetQuiz(){
+  ['a','b','c','d'].forEach(id=>{
+    const b=document.getElementById('a'+id);
+    if(!b)return;
+    b.className='abtn';b.disabled=false;
+    b.onclick=()=>sel(id,id==='b');
+  });
+}
+function sel(id,correct){
+  ['a','b','c','d'].forEach(bid=>{
+    const b=document.getElementById('a'+bid);
+    if(!b)return;
+    b.disabled=true;b.onclick=null;
+    if(bid==='b')b.className='abtn correct';
+    else if(bid===id&&!correct)b.className='abtn wrong';
+  });
+}
+function showSite(name,type,desc,img){
+  document.getElementById('sicimg').src=img;
+  document.getElementById('sicname').textContent=name;
+  document.getElementById('sictype').textContent=type;
+  document.getElementById('sicdesc').textContent=desc;
+  document.getElementById('sitecard').style.display='block';
+}
+</script>
+</body>
+</html>
